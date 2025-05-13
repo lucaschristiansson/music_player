@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 App app = initApp();
 MusicPlayer music_player = initMusicPlayer();
@@ -21,8 +22,8 @@ Serial sci0 = initSerial(SCI_PORT0, &app, reader);
 void receiver(App *self, int unused)
 {
   CANMsg msg;
+
   CAN_RECEIVE(&can0, &msg);
-  SCI_WRITE(&sci0, "Can msg received: ");
   SCI_WRITE(&sci0, msg.buff);
 }
 
@@ -42,7 +43,6 @@ void print_fm(char *format, int arg)
 
 void reader(App *self, int c)
 {
-  print_fm("Rcv: '%c'\n", c);
   switch (c)
   {
   case 't':
@@ -60,56 +60,84 @@ void reader(App *self, int c)
   case 'k':
     self->buffer[self->index] = '\0';
 
-    int new_key = atoi(self->buffer);
-
-    if (SYNC(&music_player, change_key, new_key))
+    if (music_player.mode == CONDUCTOR)
     {
-      print_fm("Key: %d\n", new_key);
-    }
-    else
-    {
-      print_str("Key out of range\n");
-    }
+      int new_key = atoi(self->buffer);
 
+      if (SYNC(&music_player, change_key, new_key))
+      {
+        print_fm("Key: %d\n", new_key);
+      }
+      else
+      {
+        print_str("Key out of range\n");
+      }
+    }
     self->index = 0;
 
     break;
 
   case 'w':
-    if (SYNC(&tone_generator, change_volume, 1))
+    can_sender(&can0, CHANGE_VOLUME, "1", 1);
+
+    if (music_player.mode == CONDUCTOR)
     {
-      print_fm("Volume: %d\n", tone_generator.volume);
-    }
-    else
-    {
-      print_str("Volume is at max.\n");
+      if (SYNC(&tone_generator, change_volume, 1))
+      {
+        print_fm("Volume: %d\n", tone_generator.volume);
+      }
+      else
+      {
+        print_str("Volume is at max.\n");
+      }
     }
     break;
 
   case 's':
-    if (SYNC(&tone_generator, change_volume, -1))
+    can_sender(&can0, CHANGE_VOLUME, "-1", 1);
+
+    if (music_player.mode == CONDUCTOR)
     {
-      print_fm("Volume: %d\n", tone_generator.volume);
-    }
-    else
-    {
-      print_str("Volume is at min.\n");
+      if (SYNC(&tone_generator, change_volume, -1))
+      {
+        print_fm("Volume: %d\n", tone_generator.volume);
+      }
+      else
+      {
+        print_str("Volume is at min.\n");
+      }
     }
     break;
 
   case 'm':
-    if (SYNC(&tone_generator, toggle_mute, 0))
+    can_sender(&can0, TOGGLE_MUTE, "", 0);
+
+    if (music_player.mode == CONDUCTOR)
     {
-      print_str("Volume is muted.\n");
-    }
-    else
-    {
-      print_fm("Unmuted at volume: %d\n", tone_generator.volume);
+      if (SYNC(&tone_generator, toggle_mute, 0))
+      {
+        print_str("Volume is muted.\n");
+      }
+      else
+      {
+        print_fm("Unmuted at volume: %d\n", tone_generator.volume);
+      }
     }
     break;
 
+  case 'c':
+    music_player.mode = CONDUCTOR;
+    print_str("Connected as conductor\n");
+    break;
+  case 'v':
+    music_player.mode = MUSICIAN;
+    print_str("Connected as musician\n");
+    break;
   default:
-    // Only allow new characters if the buffer doesn't risk getting a buffer overflow.
+    if (!isdigit(c) && c != '-')
+      return;
+    print_fm("Rcv: '%c'\n", c);
+    
     if (self->index < sizeof(self->buffer) - 1)
     {
       self->buffer[self->index++] = c;
@@ -124,25 +152,10 @@ void reader(App *self, int c)
 
 void startApp(App *self, int arg)
 {
-  CANMsg msg;
-
   CAN_INIT(&can0);
   SCI_INIT(&sci0);
-  SCI_WRITE(&sci0, "Hello, hello...\n");
-  // No DAC initialization needed for 0x4000741C
 
   ASYNC(&music_player, start_tone, 0);
-
-  msg.msgId = 1;
-  msg.nodeId = 1;
-  msg.length = 6;
-  msg.buff[0] = 'H';
-  msg.buff[1] = 'e';
-  msg.buff[2] = 'l';
-  msg.buff[3] = 'l';
-  msg.buff[4] = 'o';
-  msg.buff[5] = 0;
-  CAN_SEND(&can0, &msg);
 
   // Display initial settings/guide
 
