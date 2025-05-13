@@ -1,0 +1,20 @@
+{
+    "files.associations": {
+      "*.s": "arm",
+      "tinytimber.h": "c",
+      "app.h": "c",
+      "stdlib.h": "c",
+      "tonegenerator.h": "c",
+      "values.h": "c"
+    },
+    "errorLens.messageBackgroundMode": "line",
+    "C_Cpp.default.includePath": [
+      "${workspaceFolder}/inc",
+      "${workspaceFolder}/lib/inc",
+      "${workspaceFolder}/lib/md407/inc",
+      "${workspaceFolder}/lib/tinytimber/inc"
+    ],
+    "C_Cpp.default.intelliSenseMode": "gcc-arm",
+    "C_Cpp.errorSquiggles": "disabled",
+    "mdx07-templates.appName": "RTS"
+}
