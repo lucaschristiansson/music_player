@@ -40,6 +40,7 @@ typedef struct {
 
 void can_handler(MusicPlayer *self, CANMsg *msg);
 void can_sender(Can *self, ACTION action, char *data, int data_len);
+
 void start_tone(MusicPlayer *self, int);
 void stop_tone(MusicPlayer *self, int);
 

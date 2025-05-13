@@ -7,13 +7,13 @@
 
 void can_handler(MusicPlayer *self, CANMsg *msg)
 {
+    if (self->mode == CONDUCTOR)
+        return;
     const int action_id = msg->msgId;
 
     const int data = atoi((char *)msg->buff);
     const int data_len = msg->length;
 
-    if (self->mode == CONDUCTOR)
-        return;
 
     switch (action_id)
     {
@@ -79,17 +79,25 @@ void can_handler(MusicPlayer *self, CANMsg *msg)
         }
         break;
     case TOGGLE_MUTE:
-        if (SYNC(&tone_generator, toggle_mute, 0)) {
+        if (SYNC(&tone_generator, toggle_mute, 0))
+        {
             print_str("Music is muted.\n");
-        } else {
+        }
+        else
+        {
             print_str("Music is not muted.\n");
         }
+        break;
+
+    default:
         break;
     }
 }
 
 void can_sender(Can *self, ACTION action, char *data, int data_len)
 {
+    if (data_len > 8) 
+        return;
     CANMsg msg;
     msg.msgId = action;
     msg.nodeId = NOTE_ID;
@@ -160,7 +168,7 @@ void start_tone(MusicPlayer *self, int unused)
 
     int curToneLength = (60000 / (self->tempo * BEATS[self->tone_index]));
 
-    ASYNC(&tone_generator, tone_gen, 0);
+    SYNC(&tone_generator, tone_gen, 0);
 
     // Make the tone index loop back to 0 after 31.
     self->tone_index = (self->tone_index + 1) % 32;

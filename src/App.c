@@ -24,7 +24,9 @@ void receiver(App *self, int unused)
   CANMsg msg;
 
   CAN_RECEIVE(&can0, &msg);
-  SCI_WRITE(&sci0, msg.buff);
+  // SCI_WRITE(&sci0, msg.buff);
+
+  can_handler(&music_player, &msg);
 }
 
 void print_str(char *string)
@@ -48,20 +50,26 @@ void reader(App *self, int c)
   case 't':
     self->buffer[self->index] = '\0'; // Terminate string
 
-    int bpm = atoi(self->buffer); // Convert string to int
-    if (SYNC(&music_player, change_tempo, bpm))
-      print_fm("Changed Tempo: %d\n", bpm);
-    else
-      print_str("Tempo out of range\n");
+    can_sender(&can0, CHANGE_TEMPO, self->buffer, self->index);
+    if (music_player.mode == CONDUCTOR)
+    {
+      int bpm = atoi(self->buffer); // Convert string to int
 
+      if (SYNC(&music_player, change_tempo, bpm))
+        print_fm("Changed Tempo: %d\n", bpm);
+      else
+        print_str("Tempo out of range\n");
+    }
     self->index = 0;
     break;
 
   case 'k':
     self->buffer[self->index] = '\0';
 
+    can_sender(&can0, CHANGE_KEY, self->buffer, self->index);
     if (music_player.mode == CONDUCTOR)
     {
+
       int new_key = atoi(self->buffer);
 
       if (SYNC(&music_player, change_key, new_key))
@@ -79,9 +87,9 @@ void reader(App *self, int c)
 
   case 'w':
     can_sender(&can0, CHANGE_VOLUME, "1", 1);
-
     if (music_player.mode == CONDUCTOR)
     {
+
       if (SYNC(&tone_generator, change_volume, 1))
       {
         print_fm("Volume: %d\n", tone_generator.volume);
@@ -94,8 +102,8 @@ void reader(App *self, int c)
     break;
 
   case 's':
-    can_sender(&can0, CHANGE_VOLUME, "-1", 1);
 
+    can_sender(&can0, CHANGE_VOLUME, "-1", 2);
     if (music_player.mode == CONDUCTOR)
     {
       if (SYNC(&tone_generator, change_volume, -1))
@@ -111,7 +119,6 @@ void reader(App *self, int c)
 
   case 'm':
     can_sender(&can0, TOGGLE_MUTE, "", 0);
-
     if (music_player.mode == CONDUCTOR)
     {
       if (SYNC(&tone_generator, toggle_mute, 0))
@@ -133,11 +140,37 @@ void reader(App *self, int c)
     music_player.mode = MUSICIAN;
     print_str("Connected as musician\n");
     break;
+
+  case 'p':
+
+    can_sender(&can0, PLAY_MUSIC, "", 0);
+    if (music_player.mode == CONDUCTOR)
+    {
+      if (SYNC(&music_player, start_music, 0))
+        print_str("Music is now playing.\n");
+      else
+        print_str("Music is already playing.\n");
+    }
+
+    break;
+  case 'o':
+    can_sender(&can0, STOP_MUSIC, "", 0);
+
+    if (music_player.mode == CONDUCTOR)
+    {
+
+      if (SYNC(&music_player, stop_music, 0))
+        print_str("Music is now stopped.\n");
+      else
+        print_str("Music is already stopped.\n");
+    }
+
+    break;
   default:
     if (!isdigit(c) && c != '-')
       return;
     print_fm("Rcv: '%c'\n", c);
-    
+
     if (self->index < sizeof(self->buffer) - 1)
     {
       self->buffer[self->index++] = c;
@@ -163,6 +196,8 @@ void startApp(App *self, int arg)
   print_str("----------------------\n");
   print_str("Press: 'k' to enter key\n");
   print_str("Press: 't' to enter tempo\n");
+  print_str("Press: 'p' to start music\n");
+  print_str("Press: 'o' to stop music\n");
   print_str("Controls: 'w' increase volume, 's' decrease volume, 'm' toggle mute\n");
 }
 
