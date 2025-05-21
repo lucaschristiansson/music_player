@@ -10,10 +10,6 @@ typedef enum {
   TOGGLE_MUTE,
 } ACTION;
 
-typedef struct{
-    Object super;
-} CanHandler;
-
 #define NOTE_ID 0
 
 void canReceiver(CANMsg *msg, PLAYER_MODE mode);
