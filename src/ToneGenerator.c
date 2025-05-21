@@ -1,6 +1,8 @@
 #include "ToneGenerator.h"
 #include "Values.h"
 
+
+// Changr this to setPeriod instead, I don't think the self->imdice is used anywhere
 void setIndice(ToneGenerator *self, int indice)
 {
     if (indice < MIN_INDICE || indice > MAX_INDICE)
