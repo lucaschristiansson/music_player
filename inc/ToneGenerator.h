@@ -10,28 +10,27 @@
 typedef struct {
     Object super;
   
-    bool in_gap;
-    bool is_muted;
+    bool inGap;
+    bool isMuted;
   
     int indice;
     int period;
   
-    int tone_state;
+    int toneState;
   
     int volume;
 } ToneGenerator;
 
-extern ToneGenerator tone_generator;
 
-void tone_gen(ToneGenerator *self);
+void toneGen(ToneGenerator *self);
 
-bool toggle_mute(ToneGenerator *self);
+bool toggleMute(ToneGenerator *self);
 
-void set_in_gap(ToneGenerator *self, bool gap_state);
+void setInGap(ToneGenerator *self, bool gapState);
 
-bool change_volume(ToneGenerator *self, int change);
+bool changeVolume(ToneGenerator *self, int change);
+int getVolume(ToneGenerator *self, int unused);
 
-void set_indice(ToneGenerator *self, int indice);
-
+void setIndice(ToneGenerator *self, int indice);
 
 #endif

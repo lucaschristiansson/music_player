@@ -29,6 +29,5 @@ extern const float BEATS[32];
 
 #define DAC_PT (((volatile unsigned char *)0x4000741C))
 
-int get_period_from_indice(int indice);
 
 #endif

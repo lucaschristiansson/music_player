@@ -5,7 +5,13 @@
       "app.h": "c",
       "stdlib.h": "c",
       "tonegenerator.h": "c",
-      "values.h": "c"
+      "values.h": "c",
+      "musicplayer.h": "c",
+      "can.h": "c",
+      "scitinytimber.h": "c",
+      "button.h": "c",
+      "siotinytimber.h": "c",
+      "cantinytimber.h": "c"
     },
     "errorLens.messageBackgroundMode": "line",
     "C_Cpp.default.includePath": [

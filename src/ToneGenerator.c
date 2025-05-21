@@ -1,30 +1,30 @@
 #include "ToneGenerator.h"
 #include "Values.h"
 
-void set_indice(ToneGenerator *self, int indice)
+void setIndice(ToneGenerator *self, int indice)
 {
     if (indice < MIN_INDICE || indice > MAX_INDICE)
         return;
 
     self->indice = indice;
-    self->period = get_period_from_indice(indice);
+    self->period = PERIODS[indice - MIN_INDICE];
 }
 
-void set_in_gap(ToneGenerator *self, bool gap_state) {
-    self->in_gap = gap_state;
+void setInGap(ToneGenerator *self, bool gapState) {
+    self->inGap = gapState;
 }
 
-bool toggle_mute(ToneGenerator *self)
+bool toggleMute(ToneGenerator *self)
 {
-    self->is_muted = !self->is_muted;
+    self->isMuted = !self->isMuted;
 
-    if (self->is_muted)
+    if (self->isMuted)
         *DAC_PT = 0;
 
-    return self->is_muted;
+    return self->isMuted;
 }
 
-bool change_volume(ToneGenerator *self, int change)
+bool changeVolume(ToneGenerator *self, int change)
 {
     self->volume += change;
     if (self->volume > MAX_VOL)
@@ -40,18 +40,23 @@ bool change_volume(ToneGenerator *self, int change)
     return true;
 }
 
-void tone_gen(ToneGenerator *self)
+int getVolume(ToneGenerator *self, int unused)
+{
+    return self->volume;
+}
+
+void toneGen(ToneGenerator *self)
 {
 
-    if (!self->is_muted)
+    if (!self->isMuted)
     {
-        self->tone_state ^= 1;
+        self->toneState ^= 1;
 
-        *DAC_PT = self->tone_state ? self->volume : 0;
+        *DAC_PT = self->toneState ? self->volume : 0;
     }
     else
         *DAC_PT = 0;
 
-    if (!self->in_gap)
-        SEND(USEC(self->period), USEC(100), self, tone_gen, 0);
+    if (!self->inGap)
+        SEND(USEC(self->period), USEC(100), self, toneGen, 0);
 }

@@ -7,49 +7,37 @@
 
 #include <stdbool.h>
 
-#define initMusicPlayer() { initObject(), 0, false, DEFAULT_KEY, DEFAULT_BPM, CONDUCTOR }
+#define initMusicPlayer() {initObject(), 0, false, DEFAULT_KEY, DEFAULT_BPM, CONDUCTOR}
 
-#define NOTE_ID 0
-
-typedef enum{
+typedef enum
+{
   CONDUCTOR,
   MUSICIAN,
 } PLAYER_MODE;
-typedef enum {
-  PLAY_MUSIC,
-  STOP_MUSIC,
-  CHANGE_VOLUME,
-  CHANGE_TEMPO,
-  CHANGE_KEY,
-  TOGGLE_MUTE,
-} ACTION;
 
-typedef struct {
-    Object super;
-  
-    int tone_index;
+typedef struct
+{
+  Object super;
 
-    bool is_active;
-  
-    int key;
-    int tempo;
+  int toneIndex;
 
-    PLAYER_MODE mode;
+  bool isActive;
+
+  int key;
+  int tempo;
+
+  PLAYER_MODE mode;
+
 } MusicPlayer;
 
+void startTone(MusicPlayer *self, int);
+void stopTone(MusicPlayer *self, int);
 
-void can_handler(MusicPlayer *self, CANMsg *msg);
-void can_sender(Can *self, ACTION action, char *data, int data_len);
+bool startMusic(MusicPlayer *self, int unused);
+bool stopMusic(MusicPlayer *self, int unused);
 
-void start_tone(MusicPlayer *self, int);
-void stop_tone(MusicPlayer *self, int);
-
-bool start_music(MusicPlayer *self, int unused);
-bool stop_music(MusicPlayer *self, int unused);
-
-bool change_tempo(MusicPlayer *self, int bpm);
-bool change_key(MusicPlayer *self, int key);
-
-extern MusicPlayer music_player;
+bool changeTempo(MusicPlayer *self, int bpm);
+bool changeTempoUncensored(MusicPlayer *self, int bpm);
+bool changeKey(MusicPlayer *self, int key);
 
 #endif
