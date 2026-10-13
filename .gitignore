@@ -1,5 +1,5 @@
 .editorconfig
 
-./build/
+/build/
 
-./.vscode/
+/.vscode/
