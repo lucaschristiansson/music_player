@@ -2,7 +2,7 @@
 
 A real-time music player in C for the **MD407** board (ARM Cortex-M4, STM32F407), built on the **TinyTimber** event-driven kernel. It generates audio through the DAC while handling button, keyboard and CAN input concurrently, without interrupting playback.
 
-Built as a course lab at Chalmers University of Technology (Jan–Jun 2025).
+Built as a course lab at Chalmers University of Technology (Mar–Jun 2025).
 
 ## Features
 
