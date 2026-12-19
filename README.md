@@ -24,7 +24,7 @@ Built as a course lab at Chalmers University of Technology (Mar–Jun 2025).
 | Component | Details |
 |---|---|
 | **Language** | C |
-| **Target** | MD407 board (STM32F407), bare-metal (no OS) |
+| **Target** | MD407 board (STM32F407), no OS |
 | **Runtime** | TinyTimber for scheduling and message-based event handling |
 | **Libraries** | TinyTimber, MD407 hardware support libraries, CAN driver layer, serial I/O drivers |
 
